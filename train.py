@@ -4,6 +4,7 @@ import time
 import joblib
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -46,9 +47,11 @@ def creer_pipeline(modele):
     ])
 
 
-# 4. Comparaison de plusieurs modèles par validation croisée (5 folds)
+# 4. Comparaison de plusieurs modèles par validation croisée (5 folds),
+#    avec une baseline naïve (toujours la classe majoritaire) comme point de référence
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
 candidats = {
+    "Baseline (classe majoritaire)": DummyClassifier(strategy="most_frequent"),
     "Logistic Regression": LogisticRegression(max_iter=1000),
     "Random Forest": RandomForestClassifier(random_state=RANDOM_STATE),
     "Gradient Boosting": GradientBoostingClassifier(random_state=RANDOM_STATE),
@@ -80,7 +83,7 @@ print("Meilleur score CV :", round(grid_search.best_score_, 4))
 y_pred = grid_search.best_estimator_.predict(X_val)
 print("\nAccuracy validation :", round(accuracy_score(y_val, y_pred), 4))
 print(confusion_matrix(y_val, y_pred))
-print(classification_report(y_val, y_pred, target_names=["Décédé", "Survivant"]))
+print(classification_report(y_val, y_pred, target_names=["Décédé", "Survivant"], zero_division=0))
 
 # 7. Réentraînement du meilleur pipeline sur toutes les données, puis sauvegarde
 model = creer_pipeline(GradientBoostingClassifier(random_state=RANDOM_STATE))

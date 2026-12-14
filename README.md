@@ -53,6 +53,10 @@ python predict.py    # crée predictions.csv
    | Logistic Regression | 0,827 | 0,024 |
    | Gradient Boosting | 0,824 | 0,024 |
    | Random Forest | 0,817 | 0,010 |
+   | Baseline (classe majoritaire) | 0,617 | 0,003 |
+
+   Tous les modèles battent nettement la baseline naïve qui prédit toujours « décédé » (61,7 %) :
+   ils apprennent donc bien quelque chose d'utile.
 
 5. **Optimisation** du Gradient Boosting avec `GridSearchCV` (18 combinaisons × 5 folds) :
    meilleurs paramètres `learning_rate=0.05`, `max_depth=4`, `n_estimators=100`,
